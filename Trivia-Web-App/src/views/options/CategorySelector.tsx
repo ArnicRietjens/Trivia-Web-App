@@ -1,4 +1,4 @@
-import { AllCategories, CategoryDefault, CategoryType } from "@/types/CategoryType";
+import { AllCategories, categoryName, CategoryType } from "@/types/CategoryType";
 import { DropdownField } from "../fields/DropdownField";
 import type React from "react";
 
@@ -16,7 +16,7 @@ export function CategorySelector({
       name="Category"
       value={category}
       options={AllCategories}
-      placeholder={CategoryDefault.label}
+      placeholder={categoryName(category)!}
       onChange={setCategory}
     />
   );

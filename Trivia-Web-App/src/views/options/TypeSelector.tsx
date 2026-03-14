@@ -1,6 +1,6 @@
 import { DropdownField } from "../fields/DropdownField";
 import type React from "react";
-import { AllQuestionTypes, QuestionTypeDefault, QuestiontypeType } from "@/types/QuestiontypeType";
+import { AllQuestionTypes, questionTypeName, QuestiontypeType } from "@/types/QuestiontypeType";
 
 export interface QuestionTypeSelectorProps {
   questionType: QuestiontypeType,
@@ -16,7 +16,7 @@ export function QuestionTypeSelector({
       name="Question Type"
       value={questionType}
       options={AllQuestionTypes}
-      placeholder={QuestionTypeDefault.label}
+      placeholder={questionTypeName(questionType)!}
       onChange={setQuestionType}
     />
   );

@@ -16,17 +16,32 @@ export async function getQuestions({
   difficulty,
   questionType,
 }: TriviaArguments): Promise<JSON> {
-  const apiLink = craftApiUrl({ amount, category, difficulty, questionType });
+  const apiLink = craftGetUrl({ amount, category, difficulty, questionType });
   return fetchJson(apiLink);
 }
 
-async function fetchJson(link: string): Promise<any> {
+export async function postAnswers(answers: number[], index: number): Promise<string[]> {
+  const apiLink = configData.apiAddress + "/checkanswers"
+
+  const body = `{ \"index\": ${index}, \"answers\": \[${answers}\] }`;
+
+  const request: RequestInfo = new Request(apiLink, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: body,
+  })
+  console.log(request);
+
+  return fetchJson(request)
+}
+
+async function fetchJson(link: RequestInfo | string): Promise<any> {
   return fetch(link)
     .then(response => response.json())
     .catch(e => console.error(e));
 }
 
-function craftApiUrl({
+function craftGetUrl({
   amount,
   category,
   difficulty,

@@ -17,4 +17,14 @@ export const AllDifficulties = [
   DifficultyDefault
 ]
 
+export function difficultyName(difficulty: DifficultyType): string | null {
+  let returnValue = null
+  AllDifficulties.forEach((dif) => {
+    if (dif.value == difficulty) {
+      returnValue = dif.label;
+    }
+  })
+  return returnValue;
+}
+
 export type DifficultyType = (typeof DifficultyType)[keyof typeof DifficultyType]

@@ -59,4 +59,14 @@ export const AllCategories = [
   CategoryDefault
 ]
 
+export function categoryName(category: CategoryType): string | null {
+  let returnValue = null
+  AllCategories.forEach((cat) => {
+    if (cat.value == category) {
+      returnValue = cat.label;
+    }
+  })
+  return returnValue;
+}
+
 export type CategoryType = (typeof CategoryType)[keyof typeof CategoryType]

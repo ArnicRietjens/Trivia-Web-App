@@ -14,8 +14,11 @@ import { Button } from "@/components/ui/button";
 import { QuestionTypeSelector } from "@/views/options/TypeSelector";
 import { DifficultySelector } from "@/views/options/DifficultySelector";
 import { QuestionAmountSelector } from "@/views/options/AmountSelector";
-import { getQuestions } from "@/helpers/getQuestions";
+import { getQuestions } from "@/helpers/handleQuestions";
 import { CategorySelector } from "../options/CategorySelector";
+import { parseQuestionJson } from "@/helpers/parseQuestionJson";
+import type { Question } from "@/types/QuestionObject";
+import { PageType } from "@/types/PageType";
 
 interface Context {
   amount: number;
@@ -26,8 +29,10 @@ interface Context {
   setDifficulty: React.Dispatch<React.SetStateAction<DifficultyType>>;
   questionType: QuestiontypeType;
   setQuestionType: React.Dispatch<React.SetStateAction<QuestiontypeType>>;
-  started: boolean;
-  setStarted: React.Dispatch<React.SetStateAction<boolean>>;
+  setQuestions: React.Dispatch<React.SetStateAction<Question[]>>;
+  setQuestionIndex: React.Dispatch<React.SetStateAction<number>>;
+  setCurrentPage: React.Dispatch<React.SetStateAction<PageType>>;
+  setAnswers: React.Dispatch<React.SetStateAction<Array<number>>>;
 }
 
 export function LandingPage({
@@ -39,6 +44,10 @@ export function LandingPage({
   setDifficulty,
   questionType,
   setQuestionType,
+  setQuestions,
+  setQuestionIndex,
+  setCurrentPage,
+  setAnswers,
 }: Context) {
   const triviaArguments = {
     amount,
@@ -48,50 +57,54 @@ export function LandingPage({
   };
 
   return (
-    <form>
-      <FieldGroup>
-        <FieldSet>
-          <div className="flex flex-col items-center">
-            <FieldLegend style={{ fontSize: "20px" }}>
-              Trivia Options
-            </FieldLegend>
-            <FieldDescription style={{ fontSize: "16px" }}>
-              Select some options for your questions.
-            </FieldDescription>
-          </div>
-          <FieldGroup>
-            <QuestionAmountSelector setAmount={setAmount} />
-            <CategorySelector category={category} setCategory={setCategory} />
-            <DifficultySelector
-              difficulty={difficulty}
-              setDifficulty={setDifficulty}
-            />
-            <QuestionTypeSelector
-              questionType={questionType}
-              setQuestionType={setQuestionType}
-            />
-          </FieldGroup>
-        </FieldSet>
-        <FieldSeparator />
-        <Field
-          orientation="horizontal"
-          style={{
-            flex: "flex-basis",
-            flexDirection: "column",
-            alignItems: "center",
-          }}
-        >
-          <Button
-            onClick={async () => {
-              const questions = getQuestions(triviaArguments);
-              return console.log(await questions);
-            }}
-            type="button"
+    <div className="w-full max-w-md">
+      <form>
+        <FieldGroup>
+          <FieldSet>
+            <div className="flex flex-col items-center">
+              <FieldLegend style={{ fontSize: "20px" }}>
+                Trivia Options
+              </FieldLegend>
+              <FieldDescription style={{ fontSize: "15px" }}>
+                Select some options for your questions.
+              </FieldDescription>
+            </div>
+            <FieldGroup>
+              <QuestionAmountSelector amount={amount} setAmount={setAmount} />
+              <CategorySelector category={category} setCategory={setCategory} />
+              <DifficultySelector
+                difficulty={difficulty}
+                setDifficulty={setDifficulty}
+              />
+              <QuestionTypeSelector
+                questionType={questionType}
+                setQuestionType={setQuestionType}
+              />
+            </FieldGroup>
+          </FieldSet>
+          <FieldSeparator />
+          <Field
+            orientation="horizontal"
+            className="flex flex-col items-center"
           >
-            Submit
-          </Button>
-        </Field>
-      </FieldGroup>
-    </form>
+            <Button
+              onClick={async () => {
+                const questions = getQuestions(triviaArguments);
+                const [index, questionData] = parseQuestionJson(
+                  await questions,
+                );
+                setQuestions(questionData);
+                setQuestionIndex(index);
+                setAnswers(Array<number>(amount).fill(-1));
+                setCurrentPage(PageType.Questions);
+              }}
+              type="button"
+            >
+              Submit
+            </Button>
+          </Field>
+        </FieldGroup>
+      </form>
+    </div>
   );
 }

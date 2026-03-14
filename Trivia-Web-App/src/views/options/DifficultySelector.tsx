@@ -1,6 +1,6 @@
 import { DropdownField } from "../fields/DropdownField";
 import type React from "react";
-import { AllDifficulties, DifficultyDefault, DifficultyType } from "@/types/DifficultyType";
+import { AllDifficulties, difficultyName, DifficultyType } from "@/types/DifficultyType";
 
 export interface DifficultySelectorProps {
   difficulty: DifficultyType,
@@ -16,7 +16,7 @@ export function DifficultySelector({
       name="Difficulty"
       value={difficulty}
       options={AllDifficulties}
-      placeholder={DifficultyDefault.label}
+      placeholder={difficultyName(difficulty)!}
       onChange={setDifficulty}
     />
   );

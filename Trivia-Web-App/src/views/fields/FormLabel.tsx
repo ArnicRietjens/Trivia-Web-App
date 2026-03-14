@@ -2,12 +2,7 @@ import { FieldLabel } from "@/components/ui/field";
 
 export function FormLabel({name}: {name: string}) {
   return (
-    <FieldLabel
-      style={{
-        fontSize: "20px",
-        justifyContent: "center",
-      }}
-    >
+    <FieldLabel className="text-xl justify-center">
       {name}
     </FieldLabel>
   );

@@ -3,6 +3,9 @@ package com.dwarrowdelf.quiz;
 import java.util.Map;
 import java.util.Vector;
 
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -17,31 +20,44 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMethod;
 
 @RestController
+@CrossOrigin(origins = { "http://localhost:4173", "http://localhost:5173" }, methods = { RequestMethod.GET,
+		RequestMethod.POST, RequestMethod.OPTIONS })
 public class QuizController {
 
 	private final QuestionService questionService;
 	private final ObjectMapper mapper;
 	private Vector<Vector<Integer>> answersToQuestions;
+	private ResponseEntity.BodyBuilder responseEntity;
 
 	public QuizController(QuestionService questionService) {
 		this.questionService = questionService;
 		this.mapper = new ObjectMapper();
 		this.answersToQuestions = new Vector<>();
+		HttpHeaders responseHeaders = new HttpHeaders();
+		responseHeaders.add("Access-Control-Allow-Origin", "*");
+		responseHeaders.add("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+		responseHeaders.add("Access-Control-Allow-Headers", "Content-Type");
+		this.responseEntity = ResponseEntity.ok().headers(responseHeaders);
 	}
 
 	/**
 	 * Handles GET requests to "/questions"
 	 *
-	 * @param args the request parameters, where: <pre>
+	 * @param args the request parameters, where:
+	 *
+	 *             <pre>
 	 *   amount=`0 < num < 50`
 	 *   type=`multiplechoice or truefalse`
 	 *   difficulty=`easy, medium or hard`
 	 *   category=`the question category`
-	 * </pre>
+	 *             </pre>
 	 *
-	 * @return Json object in the form of: <pre>
+	 * @return Json object in the form of:
+	 *
+	 *         <pre>
 	 * {
 	 *   "index": `questionsIndexNumber`,
 	 *   "questions": {
@@ -55,26 +71,31 @@ public class QuizController {
 	 *     },
 	 *	   etc...
 	 *   }
-	 * } </pre>
+	 * }
+	 *         </pre>
 	 */
 	@GetMapping(path = "/questions")
-	public JsonNode requestQuestions(@RequestParam Map<String, String> args) {
-		QuizArguments arguments = new QuizArguments() {{
-			setAmount(args.get("amount"));
-			setType(args.get("type"));
-			setDifficulty(args.get("difficulty"));
-			setCategory(args.get("category"));
-		}};
+	public ResponseEntity<JsonNode> requestQuestions(@RequestParam Map<String, String> args) {
+		QuizArguments arguments = new QuizArguments() {
+			{
+				setAmount(args.get("amount"));
+				setType(args.get("type"));
+				setDifficulty(args.get("difficulty"));
+				setCategory(args.get("category"));
+			}
+		};
 
 		Vector<Question> questionVec = questionService.generateQuestions(arguments);
-		return createJsonOutput(questionVec);
+		return this.responseEntity.body(createJsonOutput(questionVec));
 	}
 
 	/**
 	 * Handles GET requests to "/questions/"
 	 * Always returns the default quiz arguments
 	 *
-	 * @return Json object in the form of: <pre>
+	 * @return Json object in the form of:
+	 *
+	 *         <pre>
 	 * {
 	 *   "index": `questionsIndexNumber`,
 	 *   "questions": {
@@ -88,48 +109,57 @@ public class QuizController {
 	 *     },
 	 *	   etc...
 	 *   }
-	 * } </pre>
+	 * }
+	 *         </pre>
 	 */
 	@GetMapping(path = "/questions/")
-	public JsonNode requestQuestionsDefault() {
+	public ResponseEntity<JsonNode> requestQuestionsDefault() {
 		Vector<Question> questionVec = questionService.generateQuestions(new QuizArguments());
-		return createJsonOutput(questionVec);
+		return this.responseEntity.body(createJsonOutput(questionVec));
 	}
 
 	/**
 	 * Handles POST requests to "/checkanswers"
 	 *
-	 * @param requestBody A json object with the form: <pre>
+	 * @param requestBody A json object with the form:
+	 *
+	 *                    <pre>
 	 * {
 	 *   "index": `questionsIndexNumber`,
 	 *   "answers": [0, 2, 3, 3, 2, 1, 2, 1,]
 	 * }
 	 * Where the numbers represent the index of the answer
-	 * } </pre>
+	 * }
+	 *                    </pre>
 	 *
-	 * @return Json object in the form of: <pre>
+	 * @return Json object in the form of:
+	 *
+	 *         <pre>
 	 *   \["Correct", "Incorrect", "Answer not provided", etc...\]
-	 * </pre>
+	 *         </pre>
 	 */
 	@PostMapping("/checkanswers")
-	public JsonNode checkAnswers(@RequestBody JsonNode requestBody) {
+	public ResponseEntity<JsonNode> checkAnswers(@RequestBody JsonNode requestBody) {
 		Vector<String> response = new Vector<>();
 
 		JsonNode index = requestBody.get("index");
 		if (!index.isInt()) {
-			return mapper.convertValue("Index is not an integer", JsonNode.class);
+			return this.responseEntity.body(
+					mapper.convertValue("Index is not an integer", JsonNode.class));
 		}
 
 		JsonNode answers = requestBody.get("answers");
 		if (!answers.isArray()) {
-			return mapper.convertValue("Answers are not an array", JsonNode.class);
+			return this.responseEntity.body(
+					mapper.convertValue("Answers are not an array", JsonNode.class));
 		}
 
 		Vector<Integer> correctAnswerVec = new Vector<>();
 		try {
 			correctAnswerVec = this.answersToQuestions.get(index.asInt());
 		} catch (ArrayIndexOutOfBoundsException _) {
-			return mapper.convertValue("Index does not exist", JsonNode.class);
+			return this.responseEntity.body(
+					mapper.convertValue("Index does not exist", JsonNode.class));
 		}
 
 		for (int i = 0; i < correctAnswerVec.size(); i++) {
@@ -156,7 +186,8 @@ public class QuizController {
 			}
 		}
 
-		return mapper.convertValue(response, JsonNode.class);
+		return this.responseEntity.body(
+				mapper.convertValue(response, JsonNode.class));
 	}
 
 	private JsonNode createJsonOutput(Vector<Question> questionVec) {
