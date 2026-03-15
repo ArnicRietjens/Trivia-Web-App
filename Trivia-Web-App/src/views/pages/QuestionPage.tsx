@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { postAnswers } from "@/helpers/handleQuestions";
 import { PageType } from "@/types/PageType";
+import { toast } from "sonner";
 
 interface QuestionContext {
   amount: number;
@@ -75,18 +76,28 @@ export function QuestionPage({
       </FieldSet>
 
       <div className="fixed bottom-5 left-1/2 right-1/2">
-        {allAnswered &&
+        {allAnswered && (
           <div className="flex justify-center my-3">
             <Button
-              onClick={async() => {
+              onClick={async () => {
                 const response = postAnswers(answers, questionIndex);
-                setResults(await response);
-                setCurrentPage(PageType.Results);
+                toast.promise(
+                  async () => {
+                    setResults(await response);
+                    setCurrentPage(PageType.Results);
+                  },
+                  {
+                    loading: "Sending answers",
+                    error: "Error sending answers, try again",
+                  },
+                );
               }}
               type="submit"
-            >Submit</Button>
+            >
+              Submit
+            </Button>
           </div>
-        }
+        )}
 
         <Pagination>
           <PaginationContent>

@@ -1,6 +1,7 @@
 import type { CategoryType } from "@/types/CategoryType";
 import type { DifficultyType } from "@/types/DifficultyType";
 import type { QuestiontypeType } from "@/types/QuestiontypeType";
+import { toast } from "sonner";
 
 import {
   Field,
@@ -90,13 +91,24 @@ export function LandingPage({
             <Button
               onClick={async () => {
                 const questions = getQuestions(triviaArguments);
-                const [index, questionData] = parseQuestionJson(
-                  await questions,
+                toast.promise(
+                  async () => {
+                    const [index, questionData] = parseQuestionJson(
+                      await questions,
+                    );
+                    if (questionData.length > 0) {
+                      setQuestions(questionData);
+                      setQuestionIndex(index);
+                      setAnswers(Array<number>(amount).fill(-1));
+                      setCurrentPage(PageType.Questions);
+                    } else {
+                      toast.error("Error receiving questions");
+                    }
+                  },
+                  {
+                    loading: "Getting questions",
+                  },
                 );
-                setQuestions(questionData);
-                setQuestionIndex(index);
-                setAnswers(Array<number>(amount).fill(-1));
-                setCurrentPage(PageType.Questions);
               }}
               type="button"
             >

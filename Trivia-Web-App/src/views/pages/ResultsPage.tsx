@@ -42,16 +42,16 @@ export function ResultsPage({
               Your Answer
             </div>
             <div className="font-bold table-cell p-3 text-center">
-              Correct Answer
+              Correctness
             </div>
           </div>
           {questions.map((question, i) => {
             return (
               <>
                 <div className="table-row">
-                  <td colSpan={3}>
-                    <hr />
-                  </td>
+                  <div className="table-cell"><hr/></div>
+                  <div className="table-cell"><hr/></div>
+                  <div className="table-cell"><hr/></div>
                 </div>
                 <div className="table-row">
                   <div className="table-cell py-1 px-3 max-w-[50vw]">

@@ -9,6 +9,7 @@ import { QuestionPage } from "./views/pages/QuestionPage";
 import type { Question } from "./types/QuestionObject";
 import { PageType } from "./types/PageType";
 import { ResultsPage } from "./views/pages/ResultsPage";
+import { Toaster } from "./components/ui/sonner";
 
 function Root() {
   const [amount, setAmount] = React.useState(10);
@@ -72,6 +73,7 @@ function Root() {
 
   return (
     <div className="flex flex-col h-screen justify-center">
+      <Toaster position="top-center" />
       <div className="flex justify-center">
           {setPage(currentPage)}
       </div>

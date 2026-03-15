@@ -2,6 +2,7 @@ import { CategoryType } from "@/types/CategoryType";
 import { DifficultyType } from "@/types/DifficultyType";
 import { QuestiontypeType } from "@/types/QuestiontypeType";
 import configData from "../../../config.json";
+import { toast } from "sonner";
 
 interface TriviaArguments {
   amount: number;
@@ -30,15 +31,16 @@ export async function postAnswers(answers: number[], index: number): Promise<str
     headers: { 'Content-Type': 'application/json' },
     body: body,
   })
-  console.log(request);
 
-  return fetchJson(request)
+  return fetchJson(request);
 }
 
 async function fetchJson(link: RequestInfo | string): Promise<any> {
   return fetch(link)
     .then(response => response.json())
-    .catch(e => console.error(e));
+    .catch((e) => {
+      toast.error("Could not fetch response: " + e);
+    });
 }
 
 function craftGetUrl({
